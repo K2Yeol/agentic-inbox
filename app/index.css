@@ -16,6 +16,17 @@ body {
   margin: 0;
 }
 
+/* Toast title/description use rem against 16px html, while Kumo UI text-base is 14px. */
+[data-toast-title] {
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+}
+
+[data-toast-title] + * {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+
 /* Keep compose editor on the previous system stack. */
 .ProseMirror {
   font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
