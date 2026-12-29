@@ -20,6 +20,7 @@ import {
 	readStoredLocale,
 	type Locale,
 } from "./locales";
+import { applyLocaleFont } from "./fonts";
 import { translate, type TranslateVars } from "./messages";
 
 const SYSTEM_FOLDER_KEYS = {
@@ -45,15 +46,22 @@ const useIsomorphicLayoutEffect =
 
 export function I18nProvider({ children }: { children: ReactNode }) {
 	const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
+	const [hydrated, setHydrated] = useState(false);
 
 	useIsomorphicLayoutEffect(() => {
-		setLocaleState(readStoredLocale());
+		const stored = readStoredLocale();
+		setLocaleState(stored);
+		// Load the stored locale's font immediately so we never fetch the
+		// default English family first.
+		applyLocaleFont(stored);
+		setHydrated(true);
 	}, []);
 
 	useEffect(() => {
 		document.documentElement.lang = LOCALE_META[locale].htmlLang;
 		document.title = translate(locale, "app.title");
-	}, [locale]);
+		if (hydrated) applyLocaleFont(locale);
+	}, [locale, hydrated]);
 
 	const setLocale = (next: Locale) => {
 		persistLocale(next);
