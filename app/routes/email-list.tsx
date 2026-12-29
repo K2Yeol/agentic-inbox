@@ -129,7 +129,6 @@ function FolderEmptyState({
 			{"showCompose" in config && config.showCompose && (
 				<Button
 					variant="primary"
-					size="sm"
 					icon={<PencilSimpleIcon size={16} />}
 					onClick={onCompose}
 				>

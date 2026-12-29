@@ -3,6 +3,7 @@
 //     https://opensource.org/licenses/Apache-2.0
 
 import {
+	Badge,
 	Button,
 	Dialog,
 	Empty,
@@ -25,6 +26,22 @@ import {
 	useMailboxes,
 } from "~/queries/mailboxes";
 import { queryKeys } from "~/queries/keys";
+
+function uniqueMailboxDomains(accounts: { email: string }[]) {
+	const seen = new Set<string>();
+	const result: string[] = [];
+	for (const account of accounts) {
+		const at = account.email.lastIndexOf("@");
+		if (at < 0) continue;
+		const domain = account.email.slice(at + 1).trim();
+		if (!domain) continue;
+		const key = domain.toLowerCase();
+		if (seen.has(key)) continue;
+		seen.add(key);
+		result.push(domain);
+	}
+	return result;
+}
 
 export function meta() {
 	return [{ title: "Agentic Inbox" }];
@@ -141,13 +158,14 @@ export default function HomeRoute() {
 		: mailboxes;
 
 	const isLoading = !configData;
+	const mailboxDomains = uniqueMailboxDomains(accounts);
 
 	return (
 		<div className="min-h-screen bg-kumo-recessed">
 			<div className="mx-auto max-w-2xl px-4 py-8 md:px-6 md:py-16">
 				<div className="mb-8">
 					<div className="flex items-center justify-between gap-3">
-						<h1 className="text-2xl font-bold text-kumo-default">{t("home.mailboxes")}</h1>
+						<h1 className="text-2xl font-bold text-kumo-default">{t("app.title")}</h1>
 						<div className="flex items-center gap-2">
 							<LanguageSelector />
 							{!isConfigured && (
@@ -161,11 +179,6 @@ export default function HomeRoute() {
 							)}
 						</div>
 					</div>
-					{domains.length > 0 && (
-						<p className="text-sm text-kumo-subtle mt-1">
-							{domains.join(", ")}
-						</p>
-					)}
 				</div>
 
 				{isLoading ? (
@@ -186,10 +199,10 @@ export default function HomeRoute() {
 									{account.name.charAt(0).toUpperCase()}
 								</div>
 								<div className="min-w-0 flex-1">
-									<div className="text-sm font-medium text-kumo-default truncate">
+									<div className="text-sm font-medium leading-6 text-kumo-default truncate">
 										{account.name}
 									</div>
-									<div className="text-sm text-kumo-subtle">
+									<div className="text-sm leading-6 text-kumo-subtle">
 										{account.email}
 									</div>
 								</div>
@@ -242,6 +255,19 @@ export default function HomeRoute() {
 								</Button>
 							)}
 						</div>
+					</div>
+				)}
+
+				{!isLoading && mailboxDomains.length > 0 && (
+					<div className="mt-3 flex flex-wrap items-center gap-1.5">
+						{mailboxDomains.map((domain, idx) => (
+							<span key={domain} className="inline-flex items-center gap-1.5">
+								{idx > 0 && (
+									<span className="text-sm text-kumo-subtle">,</span>
+								)}
+								<Badge variant="secondary">{domain}</Badge>
+							</span>
+						))}
 					</div>
 				)}
 			</div>

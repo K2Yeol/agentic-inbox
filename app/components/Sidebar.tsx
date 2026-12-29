@@ -124,7 +124,7 @@ export default function Sidebar() {
 
 	return (
 		<aside className="h-full w-64 bg-kumo-recessed flex flex-col shrink-0 border-r border-kumo-line">
-			{/* Back + identity */}
+			{/* Back */}
 			<div className="px-4 pt-4 pb-1">
 				<button
 					type="button"
@@ -132,19 +132,11 @@ export default function Sidebar() {
 						navigate("/");
 						closeSidebar();
 					}}
-					className="flex items-center gap-1.5 text-kumo-subtle text-sm hover:text-kumo-default transition-colors mb-2.5 cursor-pointer bg-transparent border-0 p-0"
+					className="flex items-center gap-1.5 text-kumo-subtle text-sm hover:text-kumo-default transition-colors cursor-pointer bg-transparent border-0 p-0"
 				>
 					<CaretLeftIcon size={14} />
 					<span>{t("home.mailboxes")}</span>
 				</button>
-				<div className="px-1">
-					<div className="text-base font-semibold text-kumo-default truncate">
-						{displayName}
-					</div>
-					<div className="text-sm text-kumo-subtle truncate mt-0.5">
-						{currentMailbox?.email || mailboxId}
-					</div>
-				</div>
 			</div>
 
 			{/* Compose */}
@@ -224,6 +216,16 @@ export default function Sidebar() {
 					</div>
 				)}
 			</nav>
+
+			{/* Identity */}
+			<div className="border-t border-kumo-line px-5 py-4">
+				<div className="text-base font-semibold leading-6 text-kumo-default truncate">
+					{displayName}
+				</div>
+				<div className="text-sm leading-6 text-kumo-subtle truncate">
+					{currentMailbox?.email || mailboxId}
+				</div>
+			</div>
 
 			{/* Create folder dialog */}
 			<Dialog.Root

@@ -115,7 +115,7 @@ export default function SettingsRoute() {
 						onChange={(e) => setAgentPrompt(e.target.value)}
 						placeholder={t("settings.promptPlaceholder")}
 						rows={12}
-						className="w-full resize-y rounded-lg border border-kumo-line bg-kumo-recessed px-3 py-2 text-xs text-kumo-default placeholder:text-kumo-subtle focus:outline-none focus:ring-1 focus:ring-kumo-ring font-mono leading-relaxed"
+						className="w-full resize-y rounded-lg border border-kumo-line bg-kumo-recessed px-3 py-2 text-base text-kumo-default placeholder:text-kumo-subtle focus:outline-none focus:ring-1 focus:ring-kumo-ring font-mono leading-relaxed"
 					/>
 					<p className="text-xs text-kumo-subtle mt-2">
 						{t("settings.promptFooter")}
@@ -123,7 +123,7 @@ export default function SettingsRoute() {
 				</div>
 
 				{/* Save */}
-				<div className="flex justify-end">
+				<div className="flex justify-start">
 					<Button variant="primary" onClick={handleSave} loading={isSaving}>
 						{t("settings.saveChanges")}
 					</Button>
