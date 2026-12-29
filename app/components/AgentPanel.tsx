@@ -22,44 +22,46 @@ import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { useI18n } from "~/i18n";
 import { useUIStore } from "~/hooks/useUIStore";
 import type { UIMessage } from "ai";
+import type { MessageKey } from "~/i18n";
 
-const TOOL_LABELS: Record<string, { label: string; icon: React.ReactNode }> = {
+const TOOL_LABELS: Record<string, { labelKey: MessageKey; icon: React.ReactNode }> = {
 	list_emails: {
-		label: "Fetching emails",
+		labelKey: "agent.tool.list_emails",
 		icon: <EnvelopeSimpleIcon size={14} weight="bold" />,
 	},
 	get_email: {
-		label: "Reading email",
+		labelKey: "agent.tool.get_email",
 		icon: <EyeIcon size={14} weight="bold" />,
 	},
 	get_thread: {
-		label: "Loading thread",
+		labelKey: "agent.tool.get_thread",
 		icon: <ArrowBendUpLeftIcon size={14} weight="bold" />,
 	},
 	search_emails: {
-		label: "Searching",
+		labelKey: "agent.tool.search_emails",
 		icon: <MagnifyingGlassIcon size={14} weight="bold" />,
 	},
 	draft_email: {
-		label: "Drafting email",
+		labelKey: "agent.tool.draft_email",
 		icon: <PaperPlaneTiltIcon size={14} weight="bold" />,
 	},
 	draft_reply: {
-		label: "Drafting reply",
+		labelKey: "agent.tool.draft_reply",
 		icon: <PaperPlaneTiltIcon size={14} weight="bold" />,
 	},
 	discard_draft: {
-		label: "Discarding draft",
+		labelKey: "agent.tool.discard_draft",
 		icon: <TrashIcon size={14} weight="bold" />,
 	},
 	mark_email_read: {
-		label: "Updating status",
+		labelKey: "agent.tool.mark_email_read",
 		icon: <CheckCircleIcon size={14} weight="bold" />,
 	},
 	move_email: {
-		label: "Moving email",
+		labelKey: "agent.tool.move_email",
 		icon: <EnvelopeSimpleIcon size={14} weight="bold" />,
 	},
 };
@@ -71,8 +73,9 @@ function ToolCallBadge({
 	toolName: string;
 	state: string;
 }) {
+	const { t } = useI18n();
 	const info = TOOL_LABELS[toolName] || {
-		label: toolName,
+		labelKey: undefined,
 		icon: <WrenchIcon size={14} weight="bold" />,
 	};
 	const isDone =
@@ -83,7 +86,7 @@ function ToolCallBadge({
 	return (
 		<div className="flex items-center gap-1.5 py-1 px-2 rounded bg-kumo-fill/50 text-xs">
 			<span className="text-kumo-brand">{info.icon}</span>
-			<span className="text-kumo-strong">{info.label}</span>
+			<span className="text-kumo-strong">{info.labelKey ? t(info.labelKey) : toolName}</span>
 			{isDone ? (
 				<CheckCircleIcon
 					size={12}
@@ -117,6 +120,7 @@ function DraftActions({
 	onEdit: () => void;
 	disabled: boolean;
 }) {
+	const { t } = useI18n();
 	return (
 		<div className="flex gap-1.5 mt-1">
 			<Button
@@ -126,7 +130,7 @@ function DraftActions({
 				onClick={onEdit}
 				disabled={disabled}
 			>
-				Edit & send in composer
+				{t("agent.editSend")}
 			</Button>
 		</div>
 	);
@@ -305,6 +309,7 @@ function AgentChatConnected({
 	const scrollRef = useRef<HTMLDivElement>(null);
 	const inputRef = useRef<HTMLTextAreaElement>(null);
 	const [inputValue, setInputValue] = useState("");
+	const { t } = useI18n();
 	const { startCompose } = useUIStore();
 
 	const agent = useAgent({ agent: "EmailAgent", name: mailboxId });
@@ -337,9 +342,9 @@ function AgentChatConnected({
 	};
 
 	const suggestedPrompts = [
-		"Show me the latest inbox emails",
-		"Any unread emails?",
-		"Draft a response to the latest email",
+		t("agent.suggestLatest"),
+		t("agent.suggestUnread"),
+		t("agent.suggestDraft"),
 	];
 
 	return (
@@ -349,24 +354,24 @@ function AgentChatConnected({
 				<div className="flex items-center gap-2">
 					<Badge variant="beta">AI</Badge>
 					<span className="text-xs text-kumo-subtle">
-						Email Agent
+						{t("agent.title")}
 					</span>
 				</div>
 				<div className="flex items-center gap-1">
 					{isStreaming && <Loader size="sm" />}
 					{messages.length > 0 && (
-						<Tooltip content="Clear chat" asChild>
+						<Tooltip content={t("agent.clearChat")} asChild>
 							<Button
 								variant="ghost"
 								shape="square"
 								size="sm"
 								icon={<TrashIcon size={14} />}
 								onClick={() => {
-									if (window.confirm("Clear chat history?")) {
+									if (window.confirm(t("agent.clearConfirm"))) {
 										setMessages([]);
 									}
 								}}
-								aria-label="Clear chat"
+								aria-label={t("agent.clearChat")}
 							/>
 						</Tooltip>
 					)}
@@ -385,8 +390,7 @@ function AgentChatConnected({
 							/>
 						</div>
 						<p className="text-xs text-kumo-subtle text-center leading-relaxed px-4">
-							I can read emails, search conversations, and draft
-							replies.
+							{t("agent.emptyHelp")}
 						</p>
 						<div className="flex flex-col gap-1.5 w-full">
 							{suggestedPrompts.map((prompt) => (
@@ -446,7 +450,7 @@ function AgentChatConnected({
 											});
 										} else {
 											sendMessage({
-												text: "Let me edit this draft first. Show me what you have so I can modify it.",
+												text: t("agent.editFallback"),
 											});
 										}
 									}
@@ -461,7 +465,7 @@ function AgentChatConnected({
 								<div className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-kumo-elevated border border-kumo-line rounded-bl-sm">
 									<Loader size="sm" />
 									<span className="text-xs text-kumo-subtle">
-										Thinking...
+										{t("agent.thinking")}
 									</span>
 								</div>
 							</div>
@@ -480,7 +484,7 @@ function AgentChatConnected({
 							icon={<StopIcon size={14} weight="fill" />}
 							onClick={() => stop()}
 						>
-							Stop generating
+							{t("agent.stop")}
 						</Button>
 					</div>
 				) : (
@@ -492,9 +496,9 @@ function AgentChatConnected({
 							value={inputValue}
 							onChange={(e) => setInputValue(e.target.value)}
 							onKeyDown={handleKeyDown}
-							placeholder="Ask your email agent..."
+							placeholder={t("agent.placeholder")}
 							rows={1}
-							aria-label="Chat message input"
+							aria-label={t("agent.inputAria")}
 							className="flex-1 resize-none rounded-lg border border-kumo-line bg-kumo-control px-3 py-2 text-xs text-kumo-default placeholder:text-kumo-subtle focus:outline-none focus:ring-1 focus:ring-kumo-ring min-h-[36px] max-h-[100px]"
 							style={{ height: "auto", overflow: "hidden" }}
 							onInput={(e) => {
@@ -512,7 +516,7 @@ function AgentChatConnected({
 							disabled={!inputValue.trim()}
 							icon={<ArrowUpIcon size={14} weight="bold" />}
 							onClick={handleSend}
-							aria-label="Send message"
+							aria-label={t("agent.sendAria")}
 						/>
 					</div>
 				)}
@@ -522,6 +526,7 @@ function AgentChatConnected({
 }
 
 export default function AgentPanel() {
+	const { t } = useI18n();
 	const { mailboxId } = useParams<{ mailboxId: string }>();
 	const [hooks, setHooks] = useState<{
 		useAgent: typeof import("agents/react").useAgent;
@@ -541,9 +546,9 @@ export default function AgentPanel() {
 			}),
 		).catch((err) => {
 			console.error("Failed to load agent modules:", err);
-			setLoadError("Failed to connect to agent. Reload to retry.");
+			setLoadError(t("agent.connectFailed"));
 		});
-	}, []);
+	}, [t]);
 
 	if (loadError) {
 		return (
@@ -558,7 +563,7 @@ export default function AgentPanel() {
 			<div className="flex flex-col items-center justify-center h-full gap-2">
 				<Loader size="base" />
 				<span className="text-xs text-kumo-subtle">
-					Connecting...
+					{t("agent.connecting")}
 				</span>
 			</div>
 		);

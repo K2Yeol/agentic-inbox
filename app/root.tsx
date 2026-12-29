@@ -22,6 +22,7 @@ import {
 	Scripts,
 	ScrollRestoration,
 } from "react-router";
+import { I18nProvider, useI18n } from "~/i18n";
 import { ApiError } from "~/services/api";
 import "./index.css";
 
@@ -93,7 +94,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 				<Links />
 			</head>
 			<body className="bg-kumo-recessed text-kumo-default antialiased">
-				{children}
+				<I18nProvider>{children}</I18nProvider>
 				<ScrollRestoration />
 				<Scripts />
 			</body>
@@ -127,18 +128,18 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: { error: unknown }) {
-	let title = "Something went wrong";
-	let description = "An unexpected error occurred. Please try again.";
+	const { t } = useI18n();
+	let title = t("error.somethingWrong");
+	let description = t("error.unexpected");
 	let status: number | null = null;
 
 	if (isRouteErrorResponse(error)) {
 		status = error.status;
 		if (error.status === 404) {
-			title = "Page not found";
-			description =
-				"The page you're looking for doesn't exist or has been moved.";
+			title = t("error.pageNotFound");
+			description = t("error.pageNotFoundMoved");
 		} else {
-			title = `Error ${error.status}`;
+			title = t("error.status", { status: error.status });
 			description = error.statusText || description;
 		}
 	} else if (error instanceof Error && import.meta.env.DEV) {
@@ -149,7 +150,7 @@ export function ErrorBoundary({ error }: { error: unknown }) {
 		<div className="flex items-center justify-center min-h-screen p-8">
 			<Empty
 				icon={<WarningIcon size={48} className="text-kumo-inactive" />}
-				title={status === 404 ? "404 — Page not found" : title}
+				title={status === 404 ? t("error.notFoundTitle") : title}
 				description={description}
 				contents={
 					<Button
@@ -158,7 +159,7 @@ export function ErrorBoundary({ error }: { error: unknown }) {
 							window.location.href = "/";
 						}}
 					>
-						Go Home
+						{t("error.goHome")}
 					</Button>
 				}
 			/>

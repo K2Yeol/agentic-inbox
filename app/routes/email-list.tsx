@@ -31,8 +31,10 @@ import {
 } from "~/queries/emails";
 import { useFolders } from "~/queries/folders";
 import { queryKeys } from "~/queries/keys";
+import { useI18n } from "~/i18n";
 import { useUIStore } from "~/hooks/useUIStore";
 import type { Email } from "~/types";
+import type { MessageKey } from "~/i18n";
 
 const PAGE_SIZE = 25;
 
@@ -40,43 +42,40 @@ const FOLDER_EMPTY_STATES: Record<
 	string,
 	{
 		icon: React.ReactNode;
-		title: string;
-		description: string;
+		titleKey: MessageKey;
+		descriptionKey: MessageKey;
 		showCompose?: boolean;
 	}
 > = {
 	[Folders.INBOX]: {
 		icon: <TrayIcon size={48} weight="thin" className="text-kumo-subtle" />,
-		title: "Your inbox is empty",
-		description:
-			"New emails will appear here when they arrive. Send an email to get the conversation started.",
+		titleKey: "email.inboxEmpty",
+		descriptionKey: "email.inboxEmptyDesc",
 		showCompose: true,
 	},
 	[Folders.SENT]: {
 		icon: (
 			<PaperPlaneTiltIcon size={48} weight="thin" className="text-kumo-subtle" />
 		),
-		title: "No sent emails",
-		description: "Emails you send will show up here.",
+		titleKey: "email.sentEmpty",
+		descriptionKey: "email.sentEmptyDesc",
 		showCompose: true,
 	},
 	[Folders.DRAFT]: {
 		icon: <FileIcon size={48} weight="thin" className="text-kumo-subtle" />,
-		title: "No drafts",
-		description: "Emails you're still working on will be saved here.",
+		titleKey: "email.draftsEmpty",
+		descriptionKey: "email.draftsEmptyDesc",
 		showCompose: true,
 	},
 	[Folders.ARCHIVE]: {
 		icon: <ArchiveIcon size={48} weight="thin" className="text-kumo-subtle" />,
-		title: "Archive is empty",
-		description:
-			"Move emails here to keep your inbox clean without deleting them.",
+		titleKey: "email.archiveEmpty",
+		descriptionKey: "email.archiveEmptyDesc",
 	},
 	[Folders.TRASH]: {
 		icon: <TrashIcon size={48} weight="thin" className="text-kumo-subtle" />,
-		title: "Trash is empty",
-		description:
-			"Deleted emails will appear here. You can restore them or permanently delete them.",
+		titleKey: "email.trashEmpty",
+		descriptionKey: "email.trashEmptyDesc",
 	},
 };
 
@@ -109,22 +108,23 @@ function FolderEmptyState({
 	folder?: string;
 	onCompose: () => void;
 }) {
+	const { t } = useI18n();
 	const config = (folder && FOLDER_EMPTY_STATES[folder]) || {
 		icon: (
 			<EnvelopeSimpleIcon size={48} weight="thin" className="text-kumo-subtle" />
 		),
-		title: "No emails",
-		description: "This folder is empty.",
+		titleKey: "email.folderEmpty" as const,
+		descriptionKey: "email.folderEmptyDesc" as const,
 	};
 
 	return (
 		<div className="flex flex-col items-center justify-center py-24 px-6 text-center">
 			<div className="mb-4">{config.icon}</div>
 			<h3 className="text-base font-semibold text-kumo-default mb-1.5">
-				{config.title}
+				{t(config.titleKey)}
 			</h3>
 			<p className="text-sm text-kumo-subtle max-w-xs mb-5">
-				{config.description}
+				{t(config.descriptionKey)}
 			</p>
 			{"showCompose" in config && config.showCompose && (
 				<Button
@@ -133,7 +133,7 @@ function FolderEmptyState({
 					icon={<PencilSimpleIcon size={16} />}
 					onClick={onCompose}
 				>
-					Compose
+					{t("folders.compose")}
 				</Button>
 			)}
 		</div>
@@ -141,6 +141,7 @@ function FolderEmptyState({
 }
 
 export default function EmailListRoute() {
+	const { t, locale, folderLabel } = useI18n();
 	const { mailboxId, folder } = useParams<{
 		mailboxId: string;
 		folder: string;
@@ -180,9 +181,9 @@ export default function EmailListRoute() {
 
 	const folderName = useMemo(() => {
 		const found = folders.find((f) => f.id === folder);
-		if (found) return found.name;
-		return folder ? folder.charAt(0).toUpperCase() + folder.slice(1) : "Inbox";
-	}, [folders, folder]);
+		if (folder) return folderLabel(folder, found?.name);
+		return t("folders.inbox");
+	}, [folders, folder, folderLabel, t]);
 
 	const isPanelOpen = selectedEmailId !== null || isComposing;
 
@@ -214,7 +215,7 @@ export default function EmailListRoute() {
 		e.preventDefault();
 		e.stopPropagation();
 		if (mailboxId) {
-			const confirmed = window.confirm("Are you sure you want to delete this email?");
+			const confirmed = window.confirm(t("email.deleteConfirm"));
 			if (!confirmed) return;
 			deleteEmail.mutate({ mailboxId, id: emailId });
 			if (selectedEmailId === emailId) closePanel();
@@ -281,11 +282,11 @@ export default function EmailListRoute() {
 					<div className="flex items-center gap-1">
 						{totalCount > 0 && (
 							<span className="text-sm text-kumo-subtle mr-2 hidden sm:inline">
-								{totalCount} conversation{totalCount !== 1 ? "s" : ""}
+								{t(totalCount === 1 ? "email.conversationsOne" : "email.conversationsMany", { count: totalCount })}
 							</span>
 						)}
 						<Tooltip
-							content={isRefreshing ? "Refreshing..." : "Refresh"}
+							content={isRefreshing ? t("common.refreshing") : t("common.refresh")}
 							side="bottom"
 							asChild
 						>
@@ -301,7 +302,7 @@ export default function EmailListRoute() {
 								}
 								onClick={handleRefresh}
 								disabled={isRefreshing}
-								aria-label="Refresh"
+								aria-label={t("common.refresh")}
 							/>
 						</Tooltip>
 					</div>
@@ -374,18 +375,18 @@ export default function EmailListRoute() {
 												)}
 												{email.has_draft && (
 													<span className="shrink-0 text-xs text-kumo-destructive font-medium">
-														Draft
+														{t("email.draft")}
 													</span>
 												)}
 												{email.needs_reply && !email.has_draft && (
-													<Tooltip content="Needs reply" asChild>
+													<Tooltip content={t("email.needsReply")} asChild>
 														<span className="shrink-0 text-kumo-warning">
 															<ArrowBendUpLeftIcon size={14} weight="bold" />
 														</span>
 													</Tooltip>
 												)}
 												<span className="text-sm text-kumo-subtle shrink-0 ml-auto">
-													{formatListDate(email.date)}
+													{formatListDate(email.date, locale)}
 												</span>
 											</div>
 											<div className="truncate text-sm mt-0.5">
@@ -404,7 +405,7 @@ export default function EmailListRoute() {
 
 										{/* Hover actions */}
 										<div className="hidden group-hover:flex items-center shrink-0">
-											<Tooltip content={email.read ? "Mark unread" : "Mark read"} asChild>
+											<Tooltip content={email.read ? t("email.markUnread") : t("email.markRead")} asChild>
 												<Button
 													variant="ghost"
 													shape="square"
@@ -419,17 +420,17 @@ export default function EmailListRoute() {
 																data: { read: !email.read },
 															});
 													}}
-													aria-label={email.read ? "Mark unread" : "Mark read"}
+													aria-label={email.read ? t("email.markUnread") : t("email.markRead")}
 												/>
 											</Tooltip>
-											<Tooltip content="Delete" asChild>
+											<Tooltip content={t("common.delete")} asChild>
 												<Button
 													variant="ghost"
 													shape="square"
 													size="sm"
 													icon={<TrashIcon size={14} />}
 													onClick={(e) => handleDelete(e, email.id)}
-													aria-label="Delete"
+													aria-label={t("common.delete")}
 												/>
 											</Tooltip>
 										</div>
