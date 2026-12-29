@@ -389,7 +389,7 @@ function AgentChatConnected({
 								className="text-kumo-brand"
 							/>
 						</div>
-						<p className="text-xs text-kumo-subtle text-center leading-relaxed px-4">
+						<p className="text-sm text-kumo-subtle text-center leading-relaxed px-4">
 							{t("agent.emptyHelp")}
 						</p>
 						<div className="flex flex-col gap-1.5 w-full">
@@ -400,7 +400,7 @@ function AgentChatConnected({
 									onClick={() =>
 										sendMessage({ text: prompt })
 									}
-									className="text-left px-3 py-2 rounded-lg border border-kumo-line text-xs text-kumo-strong hover:bg-kumo-tint hover:border-kumo-fill-hover transition-colors cursor-pointer bg-transparent"
+									className="text-left px-3 py-2 rounded-lg border border-kumo-line text-sm text-kumo-strong hover:bg-kumo-tint hover:border-kumo-fill-hover transition-colors cursor-pointer bg-transparent"
 								>
 									{prompt}
 								</button>
@@ -480,15 +480,14 @@ function AgentChatConnected({
 					<div className="flex justify-center">
 						<Button
 							variant="secondary"
-							size="sm"
-							icon={<StopIcon size={14} weight="fill" />}
+							icon={<StopIcon size={16} weight="fill" />}
 							onClick={() => stop()}
 						>
 							{t("agent.stop")}
 						</Button>
 					</div>
 				) : (
-					<div className="flex items-end gap-1.5">
+					<div className="flex items-end gap-2">
 						<textarea
 							ref={inputRef}
 							id="agent-chat-input"
@@ -499,7 +498,7 @@ function AgentChatConnected({
 							placeholder={t("agent.placeholder")}
 							rows={1}
 							aria-label={t("agent.inputAria")}
-							className="flex-1 resize-none rounded-lg border border-kumo-line bg-kumo-control px-3 py-2 text-xs text-kumo-default placeholder:text-kumo-subtle focus:outline-none focus:ring-1 focus:ring-kumo-ring min-h-[36px] max-h-[100px]"
+							className="flex-1 resize-none rounded-lg border border-kumo-line bg-kumo-control px-3 py-2 text-sm text-kumo-default placeholder:text-kumo-subtle focus:outline-none focus:ring-1 focus:ring-kumo-ring min-h-9 max-h-[100px]"
 							style={{ height: "auto", overflow: "hidden" }}
 							onInput={(e) => {
 								const t = e.target as HTMLTextAreaElement;
@@ -512,9 +511,8 @@ function AgentChatConnected({
 						<Button
 							variant="primary"
 							shape="square"
-							size="sm"
 							disabled={!inputValue.trim()}
-							icon={<ArrowUpIcon size={14} weight="bold" />}
+							icon={<ArrowUpIcon size={16} weight="bold" />}
 							onClick={handleSend}
 							aria-label={t("agent.sendAria")}
 						/>

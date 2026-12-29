@@ -2,7 +2,7 @@
 // Licensed under the Apache 2.0 license found in the LICENSE file or at:
 //     https://opensource.org/licenses/Apache-2.0
 
-import { DropdownMenu } from "@cloudflare/kumo";
+import { Button, DropdownMenu } from "@cloudflare/kumo";
 import { CaretDownIcon, GlobeIcon } from "@phosphor-icons/react";
 import { LOCALES, LOCALE_META, useI18n, type Locale } from "~/i18n";
 import { isLocale } from "~/i18n/locales";
@@ -12,13 +12,11 @@ export default function LanguageSelector() {
 
 	return (
 		<DropdownMenu>
-			<DropdownMenu.Trigger
-				className="inline-flex items-center gap-1.5 rounded-lg border border-kumo-line bg-kumo-control px-2.5 py-1.5 text-sm text-kumo-default hover:bg-kumo-tint"
-				aria-label={t("language.select")}
-			>
-				<GlobeIcon size={16} />
-				<span>{LOCALE_META[locale].nativeName}</span>
-				<CaretDownIcon size={12} className="text-kumo-subtle" />
+			<DropdownMenu.Trigger aria-label={t("language.select")}>
+				<Button variant="secondary" icon={<GlobeIcon size={16} />}>
+					{LOCALE_META[locale].nativeName}
+					<CaretDownIcon size={12} className="text-kumo-subtle" />
+				</Button>
 			</DropdownMenu.Trigger>
 			<DropdownMenu.Content align="end">
 				<DropdownMenu.RadioGroup
