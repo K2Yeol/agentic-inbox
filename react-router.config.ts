@@ -8,5 +8,7 @@ export default {
   ssr: true,
   future: {
     v8_viteEnvironmentApi: true,
+    // Pre-scan client entry + routes so Vite does not rebundle React on first load.
+    unstable_optimizeDeps: true,
   },
 } satisfies Config;
