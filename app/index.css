@@ -2,8 +2,23 @@
 @import "@cloudflare/kumo/styles/tailwind";
 @import "tailwindcss";
 
+:root {
+  --font-ui: "Noto Sans";
+  --font-sans: var(--font-ui), sans-serif;
+}
+
+html,
+body {
+  font-family: var(--font-sans);
+}
+
 body {
   margin: 0;
+}
+
+/* Keep compose editor on the previous system stack. */
+.ProseMirror {
+  font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
 
 /* TipTap list styles */

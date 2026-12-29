@@ -16,6 +16,8 @@ import { EnvelopeIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Link as RouterLink } from "react-router";
+import LanguageSelector from "~/components/LanguageSelector";
+import { useI18n } from "~/i18n";
 import api from "~/services/api";
 import {
 	useCreateMailbox,
@@ -29,6 +31,7 @@ export function meta() {
 }
 
 export default function HomeRoute() {
+	const { t } = useI18n();
 	const toastManager = useKumoToastManager();
 	const { data: mailboxes = [], refetch: refetchMailboxes, isFetched: mailboxesFetched } = useMailboxes();
 	const createMailbox = useCreateMailbox();
@@ -93,7 +96,7 @@ export default function HomeRoute() {
 		e.preventDefault();
 		setCreateError(null);
 		if (!newPrefix || !selectedDomain) {
-			setCreateError("Please fill in all fields");
+			setCreateError(t("home.fillAllFields"));
 			return;
 		}
 		const email = `${newPrefix}@${selectedDomain}`;
@@ -101,12 +104,12 @@ export default function HomeRoute() {
 		setIsCreating(true);
 		try {
 			await createMailbox.mutateAsync({ email, name });
-			toastManager.add({ title: "Mailbox created successfully!" });
+			toastManager.add({ title: t("home.created") });
 			setIsCreateOpen(false);
 			setNewPrefix("");
 			setNewName("");
 		} catch (err: unknown) {
-			const message = (err instanceof Error ? err.message : null) || "Failed to create mailbox";
+			const message = (err instanceof Error ? err.message : null) || t("home.createFailed");
 			setCreateError(message);
 		} finally {
 			setIsCreating(false);
@@ -118,11 +121,11 @@ export default function HomeRoute() {
 		setIsDeleting(true);
 		try {
 			await deleteMailbox.mutateAsync(mailboxToDelete.id);
-			toastManager.add({ title: "Mailbox deleted" });
+			toastManager.add({ title: t("home.deleted") });
 			setIsDeleteOpen(false);
 			setMailboxToDelete(null);
 		} catch {
-			toastManager.add({ title: "Failed to delete mailbox", variant: "error" });
+			toastManager.add({ title: t("home.deleteFailed"), variant: "error" });
 		} finally {
 			setIsDeleting(false);
 		}
@@ -143,17 +146,20 @@ export default function HomeRoute() {
 		<div className="min-h-screen bg-kumo-recessed">
 			<div className="mx-auto max-w-2xl px-4 py-8 md:px-6 md:py-16">
 				<div className="mb-8">
-					<div className="flex items-center justify-between">
-						<h1 className="text-2xl font-bold text-kumo-default">Mailboxes</h1>
-						{!isConfigured && (
-							<Button
-								variant="primary"
-								icon={<PlusIcon size={16} />}
-								onClick={() => setIsCreateOpen(true)}
-							>
-								New Mailbox
-							</Button>
-						)}
+					<div className="flex items-center justify-between gap-3">
+						<h1 className="text-2xl font-bold text-kumo-default">{t("home.mailboxes")}</h1>
+						<div className="flex items-center gap-2">
+							<LanguageSelector />
+							{!isConfigured && (
+								<Button
+									variant="primary"
+									icon={<PlusIcon size={16} />}
+									onClick={() => setIsCreateOpen(true)}
+								>
+									{t("home.newMailbox")}
+								</Button>
+							)}
+						</div>
 					</div>
 					{domains.length > 0 && (
 						<p className="text-sm text-kumo-subtle mt-1">
@@ -193,7 +199,7 @@ export default function HomeRoute() {
 										size="sm"
 										shape="square"
 										icon={<TrashIcon size={16} />}
-										aria-label={`Delete mailbox ${account.email}`}
+										aria-label={t("home.deleteAria", { email: account.email })}
 										onClick={(e) => {
 											e.preventDefault();
 											e.stopPropagation();
@@ -219,12 +225,12 @@ export default function HomeRoute() {
 								/>
 							</div>
 							<h3 className="text-base font-semibold text-kumo-default mb-1.5">
-								No mailboxes yet
+								{t("home.noMailboxes")}
 							</h3>
 							<p className="text-sm text-kumo-subtle max-w-sm mb-5">
 								{isConfigured
-									? "Your email routing is configured but no mailboxes have been created yet. They will appear here automatically."
-									: "Create a mailbox to start sending and receiving emails with your domain."}
+									? t("home.emptyConfigured")
+									: t("home.emptyUnconfigured")}
 							</p>
 							{!isConfigured && (
 								<Button
@@ -232,7 +238,7 @@ export default function HomeRoute() {
 									icon={<PlusIcon size={16} />}
 									onClick={() => setIsCreateOpen(true)}
 								>
-									Create Mailbox
+									{t("home.createMailbox")}
 								</Button>
 							)}
 						</div>
@@ -244,7 +250,7 @@ export default function HomeRoute() {
 			<Dialog.Root open={isCreateOpen} onOpenChange={setIsCreateOpen}>
 				<Dialog size="sm" className="p-6">
 					<Dialog.Title className="text-base font-semibold mb-5">
-						Create New Mailbox
+						{t("home.createTitle")}
 					</Dialog.Title>
 					<form onSubmit={handleCreate} className="space-y-4">
 						{createError && (
@@ -254,12 +260,12 @@ export default function HomeRoute() {
 						)}
 						<div>
 							<span className="text-sm font-medium text-kumo-default mb-1.5 block">
-								Email Address
+								{t("home.emailAddress")}
 							</span>
 							<div className="flex items-center gap-2">
 								<div className="flex-1">
 									<Input
-										aria-label="Address prefix"
+										aria-label={t("home.addressPrefix")}
 										placeholder="info"
 										size="sm"
 										value={newPrefix}
@@ -271,7 +277,7 @@ export default function HomeRoute() {
 								{domains.length > 1 ? (
 									<div className="flex-1">
 							<Select
-								aria-label="Domain"
+								aria-label={t("home.domain")}
 								value={selectedDomain}
 								onValueChange={(value) => {
 									if (value) setSelectedDomain(value);
@@ -286,13 +292,13 @@ export default function HomeRoute() {
 									</div>
 								) : (
 									<span className="text-sm text-kumo-subtle">
-										{selectedDomain || "no domain"}
+										{selectedDomain || t("home.noDomain")}
 									</span>
 								)}
 							</div>
 						</div>
 						<Input
-							label="Display Name (optional)"
+							label={t("home.displayNameOptional")}
 							placeholder="Info"
 							size="sm"
 							value={newName}
@@ -302,7 +308,7 @@ export default function HomeRoute() {
 							<Dialog.Close
 								render={(props) => (
 									<Button {...props} variant="secondary" size="sm">
-										Cancel
+										{t("common.cancel")}
 									</Button>
 								)}
 							/>
@@ -313,7 +319,7 @@ export default function HomeRoute() {
 								loading={isCreating}
 								disabled={!selectedDomain}
 							>
-								Create
+								{t("common.create")}
 							</Button>
 						</div>
 					</form>
@@ -330,20 +336,18 @@ export default function HomeRoute() {
 			>
 				<Dialog size="sm" className="p-6">
 					<Dialog.Title className="text-base font-semibold mb-2">
-						Delete Mailbox
+						{t("home.deleteMailbox")}
 					</Dialog.Title>
 					<Dialog.Description className="text-kumo-subtle text-sm mb-5">
-						Are you sure you want to delete{" "}
-						<strong className="text-kumo-default">
-							{mailboxToDelete?.email}
-						</strong>
-						? This action cannot be undone.
+						{t("home.deleteConfirm", {
+							email: mailboxToDelete?.email ?? "",
+						})}
 					</Dialog.Description>
 					<div className="flex justify-end gap-2">
 						<Dialog.Close
 							render={(props) => (
 								<Button {...props} variant="secondary" size="sm">
-									Cancel
+									{t("common.cancel")}
 								</Button>
 							)}
 						/>
@@ -353,7 +357,7 @@ export default function HomeRoute() {
 							loading={isDeleting}
 							onClick={handleDelete}
 						>
-							Delete
+							{t("common.delete")}
 						</Button>
 					</div>
 				</Dialog>

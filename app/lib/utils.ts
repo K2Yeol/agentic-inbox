@@ -155,9 +155,10 @@ export function buildQuotedReplyBlock(
 	dateStr: string | undefined,
 	sender: string,
 	body: string,
+	options?: { quotedWrote?: string; locale?: string },
 ): string {
 	if (!body) return "";
-	const formattedDate = formatComposeDate(dateStr);
+	const formattedDate = formatQuotedDate(dateStr, options?.locale);
 	
 	// HTML-escape sender to prevent <john@example.com> from disappearing as a tag
 	const escapedSender = escapeHtml(sender);
@@ -167,8 +168,10 @@ export function buildQuotedReplyBlock(
 	// reply blocks are injected into the compose editor where raw HTML would
 	// execute. Convert to escaped plain text instead.
 	const bodyToQuote = escapeHtml(stripHtml(body)).replace(/\n/g, "<br>");
+	const intro =
+		options?.quotedWrote ?? `On ${formattedDate}, ${escapedSender} wrote:`;
 
-	return `<br><blockquote style="border-left: 2px solid #ccc; margin: 0; padding-left: 1em; color: #666;">On ${formattedDate}, ${escapedSender} wrote:<br><br>${bodyToQuote}</blockquote>`;
+	return `<br><blockquote style="border-left: 2px solid #ccc; margin: 0; padding-left: 1em; color: #666;">${intro}<br><br>${bodyToQuote}</blockquote>`;
 }
 
 /**

@@ -9,9 +9,11 @@ import ComposeEmail from "~/components/ComposeEmail";
 import Header from "~/components/Header";
 import Sidebar from "~/components/Sidebar";
 import { useMailbox } from "~/queries/mailboxes";
+import { useI18n } from "~/i18n";
 import { useUIStore } from "~/hooks/useUIStore";
 
 export default function MailboxRoute() {
+	const { t } = useI18n();
 	const { mailboxId } = useParams<{ mailboxId: string }>();
 	// Prefetch mailbox data for child components
 	useMailbox(mailboxId);
@@ -48,7 +50,7 @@ export default function MailboxRoute() {
 					onKeyDown={(e) => e.key === "Escape" && closeSidebar()}
 					role="button"
 					tabIndex={-1}
-					aria-label="Close sidebar"
+					aria-label={t("mailbox.closeSidebar")}
 				/>
 			)}
 

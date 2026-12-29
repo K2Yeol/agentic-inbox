@@ -5,9 +5,11 @@
 import { Loader } from "@cloudflare/kumo";
 import { PlugsIcon, RobotIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
+import { useI18n } from "~/i18n";
 import MCPPanel from "./MCPPanel";
 
 function LazyAgentPanel() {
+	const { t } = useI18n();
 	const [AgentChat, setAgentChat] = useState<React.ComponentType | null>(
 		null,
 	);
@@ -18,9 +20,9 @@ function LazyAgentPanel() {
 			setAgentChat(() => mod.default);
 		}).catch((err) => {
 			console.error("Failed to load AgentPanel:", err);
-			setLoadError("Failed to load agent panel");
+			setLoadError(t("agent.loadFailed"));
 		});
-	}, []);
+	}, [t]);
 
 	if (loadError) {
 		return (
@@ -33,7 +35,7 @@ function LazyAgentPanel() {
 		return (
 			<div className="flex flex-col items-center justify-center h-full gap-2">
 				<Loader size="base" />
-				<span className="text-xs text-kumo-subtle">Loading agent...</span>
+				<span className="text-xs text-kumo-subtle">{t("agent.loading")}</span>
 			</div>
 		);
 	}
@@ -41,6 +43,7 @@ function LazyAgentPanel() {
 }
 
 export default function AgentSidebar() {
+	const { t } = useI18n();
 	const [activeTab, setActiveTab] = useState<"agent" | "mcp">("agent");
 
 	return (
@@ -57,7 +60,7 @@ export default function AgentSidebar() {
 					}`}
 				>
 					<RobotIcon size={14} weight={activeTab === "agent" ? "fill" : "regular"} />
-					Agent
+					{t("agent.tab")}
 				</button>
 				<button
 					type="button"
@@ -69,7 +72,7 @@ export default function AgentSidebar() {
 					}`}
 				>
 					<PlugsIcon size={14} weight={activeTab === "mcp" ? "fill" : "regular"} />
-					MCP
+					{t("mcp.tab")}
 				</button>
 			</div>
 
